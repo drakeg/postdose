@@ -43,6 +43,22 @@ export const recipes:Recipe[]=[
  r('s6','Snack ideas','Milk and oat smoothie','Milk or fortified soy milk|Oats|Bananas','Blend milk, oats and banana until smooth.',5),
  r('s7','Snack ideas','Pear and walnuts','Pears|Walnuts','Slice pear and serve with walnuts.',5,true,false),
  r('s8','Snack ideas','Egg and toast','Eggs|Whole-grain bread','Serve fully cooked egg with toast.',10),
+ r('b11','Breakfast','Warm oats with blueberries & yogurt','Oats|Berries|Greek yogurt|Milk or fortified soy milk','Cook oats in milk, stir in yogurt and top with berries.',10),
+ r('b12','Breakfast','Egg and spinach English muffin','Eggs|Spinach|Whole-grain English muffins','Cook eggs and wilt spinach; serve on a toasted muffin.',12),
+ r('b13','Breakfast','Peanut butter pear toast','Whole-grain bread|Peanut butter|Pears','Toast bread, spread peanut butter and top with pear slices.',5),
+ r('b14','Breakfast','Soft polenta with cottage cheese','Polenta|Cottage cheese|Spinach','Cook polenta according to package directions; stir in cottage cheese and wilted spinach.',15),
+ r('l11','Lunch','Egg and avocado rice bowl','Eggs|Avocados|Rice|Carrots','Serve cooked rice with fully cooked egg, avocado and steamed carrots.',20),
+ r('l12','Lunch','Chicken and sweet potato bowl','Chicken breast|Sweet potatoes|Green beans|Olive oil','Cook chicken through and serve with roasted sweet potatoes and steamed beans.',30,false),
+ r('l13','Lunch','Lentil and tomato toast','Lentils|Tomatoes|Whole-grain bread|Olive oil','Warm cooked lentils with chopped tomatoes and serve on toast.',15,true,false),
+ r('l14','Lunch','Ricotta and zucchini pita','Ricotta|Zucchini|Whole-grain pita','Cook zucchini until tender, combine with ricotta and fill pita.',15),
+ r('d12','Dinner','Chicken and vegetable noodle soup','Chicken breast|Whole-grain noodles|Carrots|Celery|Low-sodium broth','Simmer chicken and vegetables in broth; add noodles and cook chicken through.',35,false),
+ r('d13','Dinner','White beans, rice & spinach','White beans|Rice|Spinach|Olive oil','Cook rice, warm beans, wilt spinach and combine.',20),
+ r('d14','Dinner','Tofu and sweet potato tray bake','Tofu|Sweet potatoes|Zucchini|Olive oil','Roast diced sweet potatoes, tofu and zucchini until tender.',30),
+ r('d15','Dinner','Chickpea and carrot couscous','Chickpeas|Couscous|Carrots|Olive oil','Prepare couscous, steam carrots and fold in warmed chickpeas.',20),
+ r('s9','Snack ideas','Ricotta with pear slices','Ricotta|Pears','Serve ricotta with pear slices.',5),
+ r('s10','Snack ideas','Toast with hummus','Whole-grain bread|Hummus','Toast bread and spread with hummus.',5),
+ r('s11','Snack ideas','Oats with apple & milk','Oats|Apples|Milk or fortified soy milk','Cook oats in milk and stir in chopped apple.',10),
+ r('s12','Snack ideas','Yogurt and walnuts','Greek yogurt|Walnuts','Top yogurt with chopped walnuts.',5,true,false),
 ];
 export const weekdays=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 export const slots:Slot[]=['Breakfast','Lunch','Dinner','Snack ideas'];
@@ -68,5 +84,19 @@ export function generatePlan(p:Preferences,seed=0):DayPlan[]{
 }
 export function groceryList(plan:DayPlan[]){return [...new Set(plan.flatMap(d=>d.meals.flatMap(m=>m.ingredients)))].sort((a,b)=>a.localeCompare(b));}
 export function alternatives(plan:DayPlan[],day:number,slot:number,p:Preferences){ 
- const current=plan[day].meals[slot];return candidates(current.slot,p,plan[day].gentle).filter(r=>r.id!==current.id).slice(0,2);
+ const current=plan[day].meals[slot];
+ const used=new Set(plan.flatMap(d=>d.meals.map(m=>m.id)));
+ const eligible=candidates(current.slot,p,plan[day].gentle).filter(r=>r.id!==current.id);
+ return [...eligible.filter(r=>!used.has(r.id)),...eligible.filter(r=>used.has(r.id))].slice(0,2);
+}
+
+export const groceryCategories=['Produce','Protein & dairy','Grains & bread','Pantry & other'] as const;
+export type GroceryCategory=typeof groceryCategories[number];
+const produce=new Set('Berries|Pears|Bananas|Peaches|Spinach|Mushrooms|Apples|Potatoes|Avocados|Tomatoes|Carrots|Celery|Cucumbers|Broccoli|Zucchini|Green beans|Sweet potatoes|Peas|Bell peppers'.split('|'));
+const protein=new Set('Greek yogurt|Eggs|Milk or fortified soy milk|Cottage cheese|Tofu|Ricotta|Chicken breast|Cooked turkey|Canned tuna|Salmon|Cod|Ground turkey|Cheese'.split('|'));
+const grains=new Set('Oats|Whole-grain bread|Whole-grain tortillas|Rice|Whole-grain pita|Quinoa|Whole-grain crackers|Whole-grain noodles|Chickpea pasta|Whole-grain English muffins|Polenta|Couscous'.split('|'));
+export function groceryGroups(plan:DayPlan[]){
+ const items=groceryList(plan);
+ const category=(item:string):GroceryCategory=>produce.has(item)?'Produce':protein.has(item)?'Protein & dairy':grains.has(item)?'Grains & bread':'Pantry & other';
+ return groceryCategories.map(name=>({name,items:items.filter(item=>category(item)===name)})).filter(g=>g.items.length);
 }

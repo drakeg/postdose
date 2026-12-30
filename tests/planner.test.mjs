@@ -39,3 +39,31 @@ test('PDF contains all seven weekdays, grocery list, and valid cross-reference o
  const refs=pdf.slice(start).split('\n').filter(l=>/^\d{10} 00000 n/.test(l));
  refs.forEach((l,i)=>assert.ok(pdf.slice(Number(l.slice(0,10))).startsWith((i+1)+' 0 obj')));
 });
+
+const {groceryGroups,recipes}=await import(plannerUrl);
+const {encodePlan,decodePlan,readSaved,writeSaved,deleteSaved}=await import(moduleUrl('../lib/saved-plan.ts',s=>s.replace("'./meal-plan'",JSON.stringify(plannerUrl))));
+test('saved plan round-trip preserves swaps and checklist; rejects untrusted or incompatible data',()=>{
+ const preferences={shotDay:2,gentleDays:3,diet:'vegetarian',style:'variety'};
+ const plan=generatePlan(preferences,1);
+ plan[0].meals[0]=alternatives(plan,0,0,preferences)[0];
+ const checked=[groceryList(plan)[0]];
+ const original={preferences,plan,checked};
+ assert.deepEqual(decodePlan(encodePlan(original)),original);
+ assert.equal(decodePlan('{invalid'),null);
+ const bad=JSON.parse(encodePlan(original));bad.meals[0][0]='not-real';
+ assert.equal(decodePlan(JSON.stringify(bad)),null);
+ const incompatible=JSON.parse(encodePlan(original));incompatible.meals[0][2]='d1';
+ assert.equal(decodePlan(JSON.stringify(incompatible)),null);
+ const cache=new Map();const storage={getItem:k=>cache.get(k)??null,setItem:(k,v)=>cache.set(k,v),removeItem:k=>cache.delete(k)};
+ assert.equal(readSaved(storage),null);writeSaved(storage,original);assert.deepEqual(readSaved(storage),original);deleteSaved(storage);assert.equal(readSaved(storage),null);
+});
+test('expanded catalogue has unique ids; categorized groceries contain every ingredient exactly once',()=>{
+ assert.equal(recipes.length,55);assert.equal(new Set(recipes.map(r=>r.id)).size,55);
+ const plan=generatePlan({shotDay:6,gentleDays:2,diet:'any',style:'variety'},7);
+ const groups=groceryGroups(plan);const ingredients=groups.flatMap(g=>g.items);
+ assert.equal(ingredients.length,new Set(ingredients).size);
+ assert.deepEqual([...ingredients].sort(),[...groceryList(plan)].sort());
+ const pdf=buildPlanPdf(plan,[ingredients[0]]);
+ assert.ok(pdf.includes('[x] '+ingredients[0]));
+ for(const stream of pdf.matchAll(/stream\n([\s\S]*?)\nendstream/g))assert.ok(stream[1].split('\n').length<=52);
+});

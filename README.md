@@ -5,7 +5,9 @@
 
 A free, working seven-day meal-idea planner. Choose your shot day, gentle-meal days, food preference and meal style. Generate meals, swap recipes, check grocery ingredients and download a PDF. Browse 55 recipe ideas, get alternatives that favor unused recipes, shop by category, and optionally save one plan with grocery progress on this device. No signup or payment.
 
-**Live site:** https://postdose.woollybay27.chatgpt.site (currently hosted separately; GitHub pushes do not automatically update this site).
+**Live site (GitHub-connected):** https://postdose-three.vercel.app
+
+The earlier ChatGPT-hosted site is separate and is not automatically updated by GitHub pushes.
 
 ## Run locally
 

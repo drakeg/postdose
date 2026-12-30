@@ -10,3 +10,8 @@ Expand recipe variety and seek dietitian review.
 - [x] Save, restore and remove one plan with its checklist locally by explicit action.
 - [x] Categorize groceries and hide checked items; preserve checks in PDF.
 - [x] Bound PDF pages and add regression tests.
+
+## Sprint 4 — Release reliability
+- [x] Verify GitHub-connected production site serves Sprint 3.
+- [x] Update deployment documentation and add high/critical dependency audit to CI.
+- [ ] Add end-to-end browser workflow coverage.

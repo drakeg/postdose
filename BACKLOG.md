@@ -1,4 +1,5 @@
 # Backlog
-- Registered-dietitian review and recipe nutrient validation.
-- Expand recipe library and dietary preferences.
-- Optional local saved plans with clearly disclosed storage.
+- Registered-dietitian review and independently verified recipe nutrient information.
+- More dietary preferences and allergy-aware ingredient metadata (no safety guarantee).
+- Recipe details with adjustable household quantities.
+- GitHub-driven deployment and browser regression coverage.

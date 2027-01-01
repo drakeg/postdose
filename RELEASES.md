@@ -10,3 +10,6 @@ Portable React/Vite source, MIT license, automated planner and PDF checks, GitHu
 
 ## Unreleased — Sprint 3
 Expanded recipe catalogue, optional local save/restore, more varied swaps, grouped shopping checklist, checked-state export and PDF page bounds.
+
+## Moved to Recipe Forge
+The planner now lives at https://revitalized-recipe-forge.vercel.app/planner. This site redirects there.
